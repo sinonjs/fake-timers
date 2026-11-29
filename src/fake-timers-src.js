@@ -420,6 +420,7 @@ if (typeof require === "function" && typeof module === "object") {
  * @property {boolean} [requestIdleCallback] - whether this is an idle callback timer
  * @property {number} [order] - execution order for timers at the same time
  * @property {number} [heapIndex] - index in the timer heap
+ * @property {boolean} [cancelled] - whether the timer was explicitly cleared
  */
 
 /**
@@ -1386,6 +1387,10 @@ function withGlobal(globalNamespace) {
                     return this.refed;
                 },
                 refresh() {
+                    if (timer.cancelled) {
+                        return this;
+                    }
+
                     clock.timerHeap.remove(timer);
                     timer.callAt =
                         clock.now +
@@ -1655,6 +1660,7 @@ function withGlobal(globalNamespace) {
                 (timer.type === "Timeout" && ttype === "Interval") ||
                 (timer.type === "Interval" && ttype === "Timeout")
             ) {
+                timer.cancelled = true;
                 deleteTimer(clock, id);
                 clock.timerHeap.remove(timer);
             } else {
