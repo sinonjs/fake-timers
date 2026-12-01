@@ -5246,6 +5246,33 @@ describe("FakeTimers", function () {
             assert.same(order[2], "timer-2");
         });
 
+        it("does not run a job again after it threw during tick", function () {
+            const clock = FakeTimers.createClock();
+            const error = new Error("job failed");
+            let jobCalls = 0;
+            let secondTimerCalls = 0;
+            clock.setTimeout(() => {
+                clock.nextTick(() => {
+                    jobCalls++;
+                    if (jobCalls === 1) {
+                        throw error;
+                    }
+                });
+            }, 10);
+            clock.setTimeout(() => {
+                secondTimerCalls++;
+            }, 20);
+
+            assert.exception(
+                () => {
+                    clock.tick(30);
+                },
+                { message: "job failed" },
+            );
+            assert.equals(jobCalls, 1);
+            assert.equals(secondTimerCalls, 1);
+        });
+
         it("installs with microticks", function () {
             const clock = FakeTimers.install({ toFake: ["nextTick"] });
             let called = false;
