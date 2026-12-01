@@ -1037,8 +1037,9 @@ function withGlobal(globalNamespace) {
             return;
         }
         const wasNearLimit = clock.isNearInfiniteLimit;
-        for (let i = 0; i < clock.jobs.length; i++) {
-            const job = clock.jobs[i];
+        for (let i = 0; clock.jobs.length > 0; i++) {
+            // take the job off the queue first, so a job that throws is not run again
+            const job = clock.jobs.shift();
             job.func.apply(null, job.args);
 
             checkIsNearInfiniteLimit(clock, i);
@@ -1049,7 +1050,6 @@ function withGlobal(globalNamespace) {
         if (!wasNearLimit) {
             resetIsNearInfiniteLimit(clock);
         }
-        clock.jobs = [];
     }
 
     /**
