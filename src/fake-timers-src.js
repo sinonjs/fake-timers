@@ -1332,6 +1332,7 @@ function withGlobal(globalNamespace) {
                 timer.interval = 1;
             }
             timer.interval = timer.interval > maxTimeout ? 1 : timer.interval;
+            timer.interval = Math.max(0, timer.interval);
         }
 
         if (Object.hasOwn(timer, "animation")) {
