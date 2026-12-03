@@ -3278,6 +3278,20 @@ describe("FakeTimers", function () {
             assert.equals(stub.callCount, 6);
         });
 
+        it("treats a negative interval like an interval of 0", function () {
+            const clock = this.clock;
+            const stub = sinon.stub();
+            const id = clock.setInterval(() => {
+                stub();
+                if (stub.callCount === 3) {
+                    clock.clearInterval(id);
+                }
+            }, -10);
+            clock.tick(0);
+
+            assert.equals(stub.callCount, 3);
+        });
+
         it("is not influenced by forward system clock changes", function () {
             const stub = sinon.stub();
             this.clock.setInterval(stub, 10);
