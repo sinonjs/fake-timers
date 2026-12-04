@@ -7,7 +7,7 @@ module.exports = [
     },
     ...sinonConfig,
     {
-        files: ["**/*-test.js", "test/**/*.js"],
+        files: ["**/*-test.js", "test/**/*.js", "test/**/*.mjs"],
         plugins: {
             mocha: sinonTestConfig.plugins.mocha,
         },
@@ -15,6 +15,12 @@ module.exports = [
             "no-empty-function": "off",
             // This is because we need to do `return this.skip()` when feature detecting in tests
             "consistent-return": "off",
+        },
+    },
+    {
+        files: ["**/*.mjs"],
+        languageOptions: {
+            sourceType: "module",
         },
     },
     {
