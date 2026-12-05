@@ -122,6 +122,24 @@ describe("FakeTimers", function () {
             assert(FakeTimers.callbackCalled);
         });
 
+        it("converts string and object times like Number()", function () {
+            const fromString = sinon.stub();
+            const fromObject = sinon.stub();
+            const valueOf = sinon.stub().returns(50);
+
+            this.clock.setTimeout(fromString, "1e3");
+            this.clock.setTimeout(fromObject, { valueOf });
+            this.clock.tick(50);
+
+            assert.isTrue(fromObject.calledOnce);
+            assert.isTrue(valueOf.calledOnce);
+            assert.isFalse(fromString.called);
+
+            this.clock.tick(950);
+
+            assert.isTrue(fromString.calledOnce);
+        });
+
         it("parses no-numeric string times", function () {
             this.clock.setTimeout(() => {
                 FakeTimers.callbackCalled = true;
@@ -3266,6 +3284,28 @@ describe("FakeTimers", function () {
             this.clock.tick(99);
 
             assert.equals(stub.callCount, 9);
+        });
+
+        it("converts a string interval like Number()", function () {
+            const stub = sinon.stub();
+            const fractional = sinon.stub();
+            this.clock.setInterval(stub, "1e3");
+            this.clock.setInterval(fractional, "10.9");
+            this.clock.tick(2000);
+
+            assert.equals(stub.callCount, 2);
+            assert.equals(fractional.callCount, 200);
+        });
+
+        it("treats a null or empty string interval as 1ms", function () {
+            const fromNull = sinon.stub();
+            const fromEmpty = sinon.stub();
+            this.clock.setInterval(fromNull, null);
+            this.clock.setInterval(fromEmpty, "");
+            this.clock.tick(5);
+
+            assert.equals(fromNull.callCount, 6);
+            assert.equals(fromEmpty.callCount, 6);
         });
 
         it("keeps recurring when the interval is not finite", function () {
