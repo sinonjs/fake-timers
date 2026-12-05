@@ -1316,7 +1316,7 @@ function withGlobal(globalNamespace) {
 
         if (Object.hasOwn(timer, "delay")) {
             if (typeof timer.delay !== "number") {
-                timer.delay = parseInt(timer.delay, 10);
+                timer.delay = Number(timer.delay);
             }
 
             if (!Number.isFinite(timer.delay)) {
@@ -2145,8 +2145,11 @@ function withGlobal(globalNamespace) {
         }
 
         clock.setInterval = function setInterval(func, timeout, ...args) {
+            const interval = Math.trunc(Number(timeout));
+            // Number() turns null, "" and false into 0, an interval that never
+            // stops repeating; parse those as before (NaN, so 1ms)
             // eslint-disable-next-line no-param-reassign
-            timeout = parseInt(String(timeout), 10);
+            timeout = interval === 0 ? parseInt(String(timeout), 10) : interval;
             return addTimer(clock, {
                 func,
                 args,
