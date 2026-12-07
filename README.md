@@ -206,7 +206,8 @@ The 'nextAsync' mode differs from `interval` in two key ways:
 Schedules the callback to be fired once `timeout` milliseconds have ticked by.
 
 In Node.js `setTimeout` returns a timer object. FakeTimers will do the same, however
-its `ref()` and `unref()` methods have no effect.
+its `ref()` and `unref()` methods have no effect. Its `[Symbol.dispose]()` method
+clears the timer, so it can be declared with `using`.
 
 In browsers a timer ID is returned.
 
@@ -221,7 +222,8 @@ Schedules the callback to be fired every time `timeout` milliseconds have ticked
 by.
 
 In Node.js `setInterval` returns a timer object. FakeTimers will do the same, however
-its `ref()` and `unref()` methods have no effect.
+its `ref()` and `unref()` methods have no effect. Its `[Symbol.dispose]()` method
+clears the timer, so it can be declared with `using`.
 
 In browsers a timer ID is returned.
 
@@ -238,7 +240,8 @@ called during a tick the callback won't fire until `1` millisecond has ticked
 by.
 
 In Node.js `setImmediate` returns a timer object. FakeTimers will do the same,
-however its `ref()` and `unref()` methods have no effect.
+however its `ref()` and `unref()` methods have no effect. Its `[Symbol.dispose]()`
+method clears the timer, so it can be declared with `using`.
 
 In browsers a timer ID is returned.
 
