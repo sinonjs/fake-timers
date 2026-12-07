@@ -1402,6 +1402,11 @@ function withGlobal(globalNamespace) {
                     return timer.id;
                 },
             };
+            if (typeof Symbol.dispose === "symbol") {
+                res[Symbol.dispose] = function () {
+                    clearTimer(clock, timer.id, timer.type);
+                };
+            }
             return res;
         }
 
