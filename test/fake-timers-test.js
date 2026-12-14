@@ -3278,7 +3278,7 @@ describe("FakeTimers", function () {
             assert.equals(stub.callCount, 6);
         });
 
-        it("treats a negative interval like an interval of 0", function () {
+        it("treats a negative interval as an interval of 1", function () {
             const clock = this.clock;
             const stub = sinon.stub();
             const id = clock.setInterval(() => {
@@ -3287,9 +3287,24 @@ describe("FakeTimers", function () {
                     clock.clearInterval(id);
                 }
             }, -10);
-            clock.tick(0);
+            clock.tick(1);
 
-            assert.equals(stub.callCount, 3);
+            assert.equals(stub.callCount, 2);
+        });
+
+        it("returns from tick with an uncleared negative interval", function () {
+            const clock = this.clock;
+            const stub = sinon.stub();
+            const id = clock.setInterval(() => {
+                stub();
+                // An interval of 0 would never let tick return
+                if (stub.callCount > 1000) {
+                    clock.clearInterval(id);
+                }
+            }, -5);
+            clock.tick(100);
+
+            assert.equals(stub.callCount, 101);
         });
 
         it("is not influenced by forward system clock changes", function () {
