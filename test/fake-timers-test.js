@@ -6753,6 +6753,92 @@ describe("Node Timer: ref(), unref(),hasRef()", function () {
     });
 });
 
+describe("Node Timer: [Symbol.dispose]()", function () {
+    let clock;
+
+    before(function () {
+        if (!addTimerReturnsObject || typeof Symbol.dispose !== "symbol") {
+            this.skip();
+        }
+    });
+
+    beforeEach(function () {
+        clock = FakeTimers.install();
+    });
+
+    afterEach(function () {
+        clock.uninstall();
+    });
+
+    it("clears a timeout", function () {
+        const stub = sinon.stub();
+        const timeout = setTimeout(stub, 10);
+
+        timeout[Symbol.dispose]();
+        clock.tick(10);
+
+        assert(stub.notCalled);
+        assert.equals(clock.countTimers(), 0);
+    });
+
+    it("clears an interval", function () {
+        const stub = sinon.stub();
+        const interval = setInterval(stub, 10);
+        clock.tick(10);
+
+        interval[Symbol.dispose]();
+        clock.tick(30);
+
+        assert(stub.calledOnce);
+        assert.equals(clock.countTimers(), 0);
+    });
+
+    it("clears an immediate", function () {
+        if (!setImmediatePresent) {
+            this.skip();
+        }
+        const stub = sinon.stub();
+        const immediate = setImmediate(stub);
+
+        immediate[Symbol.dispose]();
+        clock.tick(0);
+
+        assert(stub.notCalled);
+        assert.equals(clock.countTimers(), 0);
+    });
+
+    it("does nothing for a timer that already fired", function () {
+        const stub = sinon.stub();
+        const timeout = setTimeout(stub, 10);
+        clock.tick(10);
+
+        refute.exception(() => {
+            timeout[Symbol.dispose]();
+            timeout[Symbol.dispose]();
+        });
+        assert(stub.calledOnce);
+    });
+
+    it("is not added when the runtime has no Symbol.dispose", function () {
+        const dispose = Symbol.dispose;
+        sinon.replace(
+            globalThis,
+            "Symbol",
+            Object.assign(() => undefined, {
+                toPrimitive: Symbol.toPrimitive,
+            }),
+        );
+        let timeout;
+        try {
+            timeout = setTimeout(NOOP, 10);
+        } finally {
+            sinon.restore();
+        }
+
+        refute(Object.hasOwn(timeout, dispose));
+    });
+});
+
 describe("Intl API", function () {
     /**
      * Tester function to check if the globally hijacked Intl object is plugging into the faked Clock
