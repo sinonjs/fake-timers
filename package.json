@@ -65,11 +65,11 @@
     "esbuild": "^0.28.2",
     "eslint": "^10.15.0",
     "husky": "^9.1.7",
-    "jsdom": "31.0.1",
+    "jsdom": "31.3.0",
     "lint-staged": "^17.6.1",
     "mocha": "12.0.3",
     "nyc": "18.0.0",
-    "prettier": "3.10.1"
+    "prettier": "3.10.3"
   },
   "main": "./src/fake-timers-src.js",
   "dependencies": {
