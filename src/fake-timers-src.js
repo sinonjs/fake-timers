@@ -1332,6 +1332,10 @@ function withGlobal(globalNamespace) {
                 timer.interval = 1;
             }
             timer.interval = timer.interval > maxTimeout ? 1 : timer.interval;
+            // Like Node, which sets a negative duration to 1.
+            if (timer.interval < 0) {
+                timer.interval = 1;
+            }
         }
 
         if (Object.hasOwn(timer, "animation")) {
