@@ -3635,6 +3635,36 @@ describe("FakeTimers", function () {
             assert.same(this.clock.Date.toString(), Date.toString());
         });
 
+        it("preserves the constructor of Date subclasses", function () {
+            class CustomDate extends this.clock.Date {}
+
+            const date = new CustomDate();
+
+            assert.same(date.constructor, CustomDate);
+            assert.same(date.getTime(), this.now);
+        });
+
+        it("preserves Date identity through a transparent proxy", function () {
+            const WrappedDate = new Proxy(this.clock.Date, {});
+
+            assert.same(new WrappedDate().constructor, Date);
+            assert(new Date() instanceof WrappedDate);
+        });
+
+        it("distinguishes Date subclasses in instanceof checks", function () {
+            class CustomDate extends this.clock.Date {}
+            class OtherDate extends this.clock.Date {}
+            class ChildDate extends CustomDate {}
+            const BoundDate = CustomDate.bind(null);
+
+            assert(new ChildDate() instanceof CustomDate);
+            refute(new Date() instanceof CustomDate);
+            refute(new this.clock.Date() instanceof CustomDate);
+            refute(new OtherDate() instanceof CustomDate);
+            refute(new CustomDate() instanceof ChildDate);
+            refute(new OtherDate() instanceof BoundDate);
+        });
+
         it("recognises instances of the original Date as instances of itself", function () {
             let originalDateInstance = new Date();
             assert(originalDateInstance instanceof this.clock.Date);

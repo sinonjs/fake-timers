@@ -857,16 +857,25 @@ function withGlobal(globalNamespace) {
                     super(...args);
                 }
 
-                // ensures identity checks using the constructor prop still works
-                // this should have no other functional effect
-                Object.defineProperty(this, "constructor", {
-                    value: NativeDate,
-                    enumerable: false,
-                });
+                // Only direct instances should report the native constructor.
+                if (new.target.prototype === ClockDate.prototype) {
+                    Object.defineProperty(this, "constructor", {
+                        value: NativeDate,
+                        enumerable: false,
+                    });
+                }
             }
 
             static [Symbol.hasInstance](instance) {
-                return instance instanceof NativeDate;
+                // Bound subclasses can inherit ClockDate.prototype, so let
+                // the default instanceof check follow their bound target.
+                if (
+                    Object.hasOwn(this, "prototype") &&
+                    this.prototype === ClockDate.prototype
+                ) {
+                    return instance instanceof NativeDate;
+                }
+                return super[Symbol.hasInstance](instance);
             }
         }
 
