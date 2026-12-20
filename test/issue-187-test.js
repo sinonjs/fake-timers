@@ -34,6 +34,23 @@ describe("#187 - Support timeout.refresh in node environments", function () {
         clock.uninstall();
     });
 
+    for (const kind of ["Timeout", "Interval"]) {
+        it(`does not restart a cleared ${kind.toLowerCase()} when refreshing`, function () {
+            const clock = FakeTimers.createClock();
+            const stub = sinon.stub();
+            const timer = clock[`set${kind}`](stub, 100);
+
+            if (typeof timer !== "object") {
+                return;
+            }
+
+            clock[`clear${kind}`](timer);
+            assert.same(timer.refresh(), timer);
+            clock.tick(200);
+            assert(stub.notCalled);
+        });
+    }
+
     it("preserves execution order of other pending timers when refreshing", function () {
         const clock = FakeTimers.install({ now: 0 });
 
