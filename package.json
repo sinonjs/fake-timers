@@ -89,6 +89,7 @@
   },
   "browser": {
     "vm": false,
+    "module": false,
     "perf_hooks": false,
     "node:perf_hooks": false,
     "node:timers": false,

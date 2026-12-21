@@ -1,7 +1,7 @@
 "use strict";
 
 const globalObject = require("@sinonjs/commons").global;
-let timersModule, timersPromisesModule, perfHooksModule;
+let timersModule, timersPromisesModule, perfHooksModule, nodeModule;
 if (typeof require === "function" && typeof module === "object") {
     try {
         timersModule = require("timers");
@@ -17,6 +17,23 @@ if (typeof require === "function" && typeof module === "object") {
         perfHooksModule = require("perf_hooks");
     } catch {
         // ignored
+    }
+    try {
+        nodeModule = require("module");
+    } catch {
+        // ignored
+    }
+}
+
+/**
+ * Propagates changes made to the CommonJS exports of the `timers` and
+ * `timers/promises` modules to their ES module named exports, so that
+ * `import { setTimeout } from "node:timers"` sees the same functions as
+ * `require("timers").setTimeout`.
+ */
+function syncBuiltinESMExports() {
+    if (nodeModule && typeof nodeModule.syncBuiltinESMExports === "function") {
+        nodeModule.syncBuiltinESMExports();
     }
 }
 
@@ -2836,6 +2853,13 @@ function withGlobal(globalNamespace) {
                     }
                 }
 
+                if (
+                    clock.timersModuleMethods !== undefined ||
+                    clock.timersPromisesModuleMethods !== undefined
+                ) {
+                    syncBuiltinESMExports();
+                }
+
                 // Prevent multiple executions which will completely remove these props
                 clock.methods = [];
             }
@@ -3297,6 +3321,13 @@ function withGlobal(globalNamespace) {
                     });
                 }
             }
+        }
+
+        if (
+            clock.timersModuleMethods !== undefined ||
+            clock.timersPromisesModuleMethods !== undefined
+        ) {
+            syncBuiltinESMExports();
         }
 
         return clock;
