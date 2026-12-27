@@ -4988,6 +4988,38 @@ describe("FakeTimers", function () {
             assert.same(result[1], 0);
         });
 
+        it("should keep the fraction of a millisecond with setSystemTime", function () {
+            const clock = FakeTimers.createClock(0);
+            clock.tick(10.5);
+            clock.setSystemTime(9000);
+            assert.equals(clock.hrtime(), [0, 10500000]);
+            clock.setSystemTime(50000);
+            assert.equals(clock.hrtime(), [0, 10500000]);
+        });
+
+        it("should add up the fractions around setSystemTime", function () {
+            const clock = FakeTimers.createClock(0);
+            clock.tick(999.75);
+            clock.setSystemTime(9000);
+            clock.tick(0.75);
+            assert.equals(clock.hrtime(), [1, 500000]);
+            clock.setSystemTime(0);
+            assert.equals(clock.hrtime(), [1, 500000]);
+            clock.tick(0.5);
+            assert.equals(clock.hrtime(), [1, 1000000]);
+        });
+
+        it("should keep the fraction when a timer calls setSystemTime", function () {
+            const clock = FakeTimers.createClock(0);
+            clock.setTimeout(() => {
+                const before = clock.hrtime();
+                clock.setSystemTime(9000);
+                assert.equals(clock.hrtime(), before);
+            }, 5);
+            clock.tick(10.5);
+            assert.equals(clock.hrtime(), [0, 10500000]);
+        });
+
         it("should move with timeouts", function () {
             const clock = FakeTimers.createClock();
             const result = clock.hrtime();

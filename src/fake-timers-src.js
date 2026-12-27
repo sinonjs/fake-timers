@@ -1865,13 +1865,16 @@ function withGlobal(globalNamespace) {
 
         //eslint-disable-next-line jsdoc/require-jsdoc
         function hrtime(prev) {
+            const nanosSinceMillis = nanos - adjustedSystemTime[1];
             const millisSinceStart =
-                clock.now - adjustedSystemTime[0] - startTimestamp;
+                clock.now -
+                adjustedSystemTime[0] -
+                startTimestamp +
+                Math.floor(nanosSinceMillis / 1e6);
             const secsSinceStart = Math.floor(millisSinceStart / 1000);
             const remainderInNanos =
                 (millisSinceStart - secsSinceStart * 1e3) * 1e6 +
-                nanos -
-                adjustedSystemTime[1];
+                (nanosSinceMillis % 1e6);
 
             if (Array.isArray(prev)) {
                 if (prev[1] > 1e9) {
@@ -2412,9 +2415,6 @@ function withGlobal(globalNamespace) {
             } else {
                 // no timers remaining in the requested range: move the clock all the way to the end
                 clock.now = state.tickTo;
-
-                // update nanos
-                nanos = state.nanosTotal;
             }
             if (state.firstException) {
                 throw state.firstException;
@@ -2681,8 +2681,11 @@ function withGlobal(globalNamespace) {
             const newNow = getEpoch(systemTime);
             const difference = newNow - clock.now;
 
-            adjustedSystemTime[0] = adjustedSystemTime[0] + difference;
-            adjustedSystemTime[1] = adjustedSystemTime[1] + nanos;
+            // `nanos` restarts at 0 below, but the time it holds has still elapsed
+            const elapsedNanos = nanos - adjustedSystemTime[1];
+            adjustedSystemTime[0] +=
+                difference - Math.floor(elapsedNanos / 1e6);
+            adjustedSystemTime[1] = -(elapsedNanos % 1e6);
             // update 'system clock'
             clock.now = newNow;
             nanos = 0;
