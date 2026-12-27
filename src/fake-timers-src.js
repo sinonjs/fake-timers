@@ -2546,6 +2546,10 @@ function withGlobal(globalNamespace) {
             }
 
             const excessJob = firstTimer(clock);
+            if (!excessJob) {
+                resetIsNearInfiniteLimit(clock);
+                return clock.now;
+            }
             throw getInfiniteLoopError(clock, excessJob);
         };
 
@@ -2641,6 +2645,11 @@ function withGlobal(globalNamespace) {
                         }
 
                         const excessJob = firstTimer(clock);
+                        if (!excessJob) {
+                            resetIsNearInfiniteLimit(clock);
+                            resolve(clock.now);
+                            return;
+                        }
                         reject(getInfiniteLoopError(clock, excessJob));
                     } catch (e) {
                         reject(e);
