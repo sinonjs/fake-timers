@@ -2388,6 +2388,14 @@ describe("FakeTimers", function () {
             assert(spies[1].called);
         });
 
+        it("does not throw when the number of timers equals the loop limit", function () {
+            this.clock = FakeTimers.createClock(0, 2);
+            this.clock.setTimeout(NOOP, 10);
+            this.clock.setTimeout(NOOP, 50);
+
+            assert.equals(this.clock.runAll(), 50);
+        });
+
         it("throws before allowing infinite recursion", function () {
             this.clock = FakeTimers.createClock();
             const test = this;
@@ -2459,6 +2467,14 @@ describe("FakeTimers", function () {
             const now = this.clock.now;
             await this.clock.runAllAsync();
             assert.equals(this.clock.now, now);
+        });
+
+        it("does not reject when the number of timers equals the loop limit", async function () {
+            this.clock = FakeTimers.createClock(0, 2);
+            this.clock.setTimeout(NOOP, 10);
+            this.clock.setTimeout(NOOP, 50);
+
+            assert.equals(await this.clock.runAllAsync(), 50);
         });
 
         it("if there are no timers just return", function () {
