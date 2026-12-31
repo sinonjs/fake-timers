@@ -925,6 +925,18 @@ describe("FakeTimers", function () {
             );
         });
 
+        it("throws on NaN ticks", function () {
+            const clock = this.clock;
+
+            assert.exception(
+                () => {
+                    clock.tick(NaN);
+                },
+                { message: "NaN ticks are not supported" },
+            );
+            assert.equals(clock.now, 0);
+        });
+
         it("preserves timer ordering when timers are scheduled from nested zero-delay timers", function () {
             const log = [];
             this.clock.setTimeout(() => {
@@ -1470,6 +1482,12 @@ describe("FakeTimers", function () {
                     assert(catchSpy.calledOnce);
                     assert.equals(spy.callCount, 0);
                 });
+        });
+
+        it("rejects on NaN ticks", async function () {
+            const error = await this.clock.tickAsync(NaN).catch((e) => e);
+
+            assert.equals(error.message, "NaN ticks are not supported");
         });
 
         it("treats missing argument as 0", function () {
@@ -4801,6 +4819,67 @@ describe("FakeTimers", function () {
             this.clock.jump("01:50");
 
             assert(stub.calledOnce);
+        });
+
+        it("throws on NaN", function () {
+            const clock = this.clock;
+
+            assert.exception(
+                () => {
+                    clock.jump(NaN);
+                },
+                { message: "NaN ticks are not supported" },
+            );
+        });
+    });
+
+    describe("setSystemTime", function () {
+        beforeEach(function () {
+            this.clock = FakeTimers.createClock(1000);
+        });
+
+        it("throws on NaN", function () {
+            const clock = this.clock;
+
+            assert.exception(
+                () => {
+                    clock.setSystemTime(NaN);
+                },
+                { message: "now should not be NaN" },
+            );
+            assert.equals(clock.now, 1000);
+        });
+
+        it("throws on an invalid Date", function () {
+            const clock = this.clock;
+
+            assert.exception(
+                () => {
+                    clock.setSystemTime(new Date(NaN));
+                },
+                { message: "now should be a valid Date" },
+            );
+            assert.equals(clock.now, 1000);
+        });
+    });
+
+    describe("createClock", function () {
+        it("throws on NaN", function () {
+            assert.exception(
+                () => {
+                    FakeTimers.createClock(NaN);
+                },
+                { message: "now should not be NaN" },
+            );
+        });
+
+        it("throws on an invalid Date", function () {
+            assert.exception(
+                () => {
+                    FakeTimers.createClock(new Date(NaN));
+                },
+                { message: "now should be a valid Date" },
+            );
         });
     });
 

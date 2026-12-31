@@ -739,6 +739,9 @@ function withGlobal(globalNamespace) {
      * @returns {number}
      */
     function getEpoch(epoch) {
+        if (Number.isNaN(epoch)) {
+            throw new TypeError("now should not be NaN");
+        }
         if (!epoch) {
             return 0;
         }
@@ -746,7 +749,11 @@ function withGlobal(globalNamespace) {
             return epoch;
         }
         if (typeof (/** @type {Date} */ (epoch).getTime) === "function") {
-            return /** @type {Date} */ (epoch).getTime();
+            const time = /** @type {Date} */ (epoch).getTime();
+            if (Number.isNaN(time)) {
+                throw new TypeError("now should be a valid Date");
+            }
+            return time;
         }
         if (
             typeof (
@@ -2242,6 +2249,9 @@ function withGlobal(globalNamespace) {
          */
         function tickValueToMs(tickValue) {
             if (typeof tickValue === "number") {
+                if (Number.isNaN(tickValue)) {
+                    throw new TypeError("NaN ticks are not supported");
+                }
                 return tickValue;
             }
             if (
