@@ -1488,14 +1488,8 @@ function withGlobal(globalNamespace) {
             return first;
         }
 
-        // The heap orders by callAt first: if the earliest timer is after the
-        // range, every other timer is too. This holds because every change to
-        // callAt keeps the heap ordered: addTimer pushes, refresh() and
-        // interval rescheduling in callTimer remove the timer and push it
-        // back, jump() rebuilds the heap, setSystemTime() shifts every timer
-        // by the same amount and reset() starts a new heap. (A NaN callAt,
-        // e.g. after clock.tick(NaN) or setSystemTime() with an invalid date,
-        // cannot be ordered and breaks this.)
+        // The heap orders by callAt first: when the earliest timer is after
+        // the range, every other timer is too.
         if (!first || first.callAt > to) {
             return null;
         }
