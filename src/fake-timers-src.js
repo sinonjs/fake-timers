@@ -1488,6 +1488,12 @@ function withGlobal(globalNamespace) {
             return first;
         }
 
+        // The heap orders by callAt first: when the earliest timer is after
+        // the range, every other timer is too.
+        if (!first || first.callAt > to) {
+            return null;
+        }
+
         /**
          * @type {?Timer}
          */
